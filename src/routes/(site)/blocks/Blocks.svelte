@@ -44,7 +44,15 @@
 
 	// Runs of highlights for the same side become one row; everything else
 	// stands alone. A side's first block holds the page's h1.
-	type Run = { key: string; blocks: Block[]; first: boolean; sides: Audience[] };
+	// A section right after a side's intro sits under the horizon's waves, so
+	// it drops its divider; afterIntro names the sides that holds for.
+	type Run = {
+		key: string;
+		blocks: Block[];
+		first: boolean;
+		sides: Audience[];
+		afterIntro: Audience[];
+	};
 	const runs = $derived.by(() => {
 		const out: Run[] = [];
 		const started = new Set<Audience>();
@@ -61,8 +69,23 @@
 			}
 			const first = sides.some((side) => !started.has(side));
 			sides.forEach((side) => started.add(side));
-			out.push({ key: block.id ?? `${block.blockType}-${i}`, blocks: [block], first, sides });
+			out.push({
+				key: block.id ?? `${block.blockType}-${i}`,
+				blocks: [block],
+				first,
+				sides,
+				afterIntro: []
+			});
 		});
+		const waiting = new Set<Audience>();
+		for (const run of out) {
+			if (run.blocks[0].blockType === 'intro') {
+				run.sides.forEach((side) => waiting.add(side));
+				continue;
+			}
+			run.afterIntro = run.sides.filter((side) => waiting.has(side));
+			run.afterIntro.forEach((side) => waiting.delete(side));
+		}
 		return out;
 	});
 
@@ -76,7 +99,12 @@
 	{@const heading = run.first ? 'h1' : 'h2'}
 	<!-- Tagged by type, so switching sides can land on the matching section,
 	     and by side, so only the visitor's shows -->
-	<div class="run" data-run={block.blockType} {...blockAttrs(block)}>
+	<div
+		class="run"
+		data-run={block.blockType}
+		data-after-intro={run.afterIntro.join(' ') || undefined}
+		{...blockAttrs(block)}
+	>
 		{#if block.blockType === 'highlight'}
 			<section class="section">
 				<div class="wrap highlights">

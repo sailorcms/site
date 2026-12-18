@@ -47,7 +47,6 @@
 	/* On the page's colours, or over its image with the harbour's navy behind the words */
 	.hero {
 		padding-block: clamp(3.5rem, 10vw, 7rem) clamp(2.5rem, 6vw, 4rem);
-		border-bottom: 1px solid var(--line);
 	}
 
 	.hero.has-image {
@@ -58,7 +57,6 @@
 		background:
 			linear-gradient(to top, rgb(19 40 61 / 0.88), rgb(19 40 61 / 0.25) 70%),
 			var(--image) center / cover;
-		border-bottom: 0;
 	}
 
 	.hero-inner {
