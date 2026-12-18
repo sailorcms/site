@@ -1,0 +1,273 @@
+<script lang="ts">
+  import GlobalEmpty from './GlobalEmpty.svelte';
+  import { deleteItems } from './delete-items';
+  import type { FoldState } from 'sailorcms/components/sailor/fold-state.svelte';
+  import { Badge } from 'sailorcms/components/ui/badge/index.js';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
+  import IconAction from 'sailorcms/components/sailor/editor/IconAction.svelte';
+  import { goto } from '$app/navigation';
+  import DataTable from 'sailorcms/components/sailor/table/DataTable.svelte';
+  import BulkActionsBar from 'sailorcms/components/sailor/table/BulkActionsBar.svelte';
+  import DeleteDialog from 'sailorcms/components/sailor/dialogs/DeleteDialog.svelte';
+  import Pagination from 'sailorcms/components/sailor/Pagination.svelte';
+  import type { Pagination as PaginationData } from 'sailorcms/core/types';
+  import { useBulkSelection } from 'sailorcms/composables/useBulkSelection.svelte';
+  import { useBulkDelete } from 'sailorcms/composables/useBulkDelete.svelte';
+  import { formatTableDate } from 'sailorcms/core/utils/date';
+  import { getUserLocale } from 'sailorcms/core/ui/user-locale';
+  import EmptyState from 'sailorcms/components/sailor/EmptyState.svelte';
+  import StatusDot from 'sailorcms/components/sailor/StatusDot.svelte';
+  import { relationBadgeFields, relationCounts } from 'sailorcms/core/ui/relation-badge';
+  import { m } from '$sailor/i18n';
+
+  const {
+    global,
+    items,
+    onAddNew,
+    sortable = false,
+    nestable = false,
+    onReorder,
+    onNestChange,
+    pagination,
+    fold
+  }: {
+    global: any;
+    items: any[];
+    onAddNew?: () => void;
+    sortable?: boolean;
+    /** Render the parent/child tree rather than a flat list. `DataTable` builds
+     *  it from `parent_id`; without this a nestable global loses its hierarchy. */
+    nestable?: boolean;
+    onReorder?: (items: any[]) => void;
+    onNestChange?: (draggedId: string, newParentId: string | null, newIndex: number) => void;
+    pagination?: PaginationData | null;
+    /** Which parents are open, kept by the page for its open or close all button. */
+    fold?: FoldState;
+  } = $props();
+
+  // Use composables for selection and delete functionality. SvelteKit
+  // reuses the parent page component across `[slug]` changes, so without an
+  // explicit reset the previous slug's selected IDs would persist against
+  // the new list. `resetOnPathnameChange` clears selection on slug
+  // transitions.
+  const selection = useBulkSelection(() => items, { resetOnPathnameChange: true });
+
+  const bulkDelete = useBulkDelete({
+    customDeleteHandler: async (ids) => {
+      if (!(await deleteItems(global.slug, ids))) throw new Error('not deleted');
+    },
+    onSuccess: () => {
+      selection.clearSelection();
+    }
+  });
+
+  function handleEditItem(id: string) {
+    goto(`/sailor/globals/${global.slug}/${id}`);
+  }
+
+  // Generate columns based on fields with showInTable: true, or use defaults
+  let tableColumns = $derived(
+    Object.entries(global.fields)
+      .filter(([_, field]) => (field as any).showInTable === true)
+      .sort(([_, a], [__, b]) => ((a as any).order || 99) - ((b as any).order || 99))
+      .map(([key, field]) => ({
+        key,
+        label: (field as any).label || (field as any).title || key
+      }))
+  );
+
+  // If no table fields defined, use default columns
+  let columns = $derived(
+    tableColumns.length > 0
+      ? [...tableColumns, { key: 'created_at', label: m.globals_table_col_created() }]
+      : [
+          { key: 'title', label: m.globals_table_col_title() },
+          { key: 'slug', label: m.globals_table_col_slug() },
+          { key: 'status', label: m.globals_table_col_status() },
+          { key: 'updated_at', label: m.globals_table_col_last_updated() }
+        ]
+  );
+
+  // First column should be clickable to open detail view — but only if it
+  // holds something label-shaped. A `reverse` or `relation` column holds an
+  // array, so making it the clickable label renders the array and skips the
+  // branch that would have counted it. Falls back to `title`, which every
+  // content table has.
+  /**
+   * Which columns render as a relation count. Shared with the tree's badges via
+   * `relationBadgeFields`, so the two cannot disagree about what is countable —
+   * they did, and a single-FK relation rendered a bare `0` here and no badge
+   * there. Independent of `nestable`: a flat global still counts, it just has
+   * nothing to roll up.
+   */
+  const countableKeys = $derived(
+    new Set(relationBadgeFields(global.fields).map((field) => field.key))
+  );
+
+  const rolledUpCounts = $derived(relationCounts(items, global.fields));
+
+  const LABEL_UNSUITABLE = new Set(['reverse', 'relation', 'array', 'file', 'tags']);
+  let firstColumnKey = $derived(
+    columns.find((column) => !LABEL_UNSUITABLE.has((global.fields as any)?.[column.key]?.type))
+      ?.key ?? 'title'
+  );
+</script>
+
+<div class="flex flex-col gap-4">
+  {#if items.length === 0}
+    <GlobalEmpty {global} onAdd={onAddNew} />
+  {:else}
+    <!-- Table Controls with BulkActionsBar -->
+    <BulkActionsBar
+      selectedCount={selection.selectedCount}
+      totalCount={selection.totalCount}
+      onClear={selection.clearSelection}
+      labels={{
+        singular: global.name.singular.toLowerCase(),
+        plural: global.name.plural.toLowerCase()
+      }}
+      actions={[
+        {
+          label: m.common_delete(),
+          icon: Trash2,
+          variant: 'destructive',
+          onClick: () => bulkDelete.initiateBulkDelete(selection.selectedItems)
+        }
+      ]}
+    />
+
+    <DataTable
+      {items}
+      {columns}
+      {sortable}
+      {nestable}
+      {fold}
+      {onReorder}
+      {onNestChange}
+      selectable={true}
+      selectedItems={selection.selectedItems}
+      onSelect={selection.handleSelect}
+      onSelectAll={selection.handleSelectAll}
+    >
+      {#snippet cellRenderer(item: any, column: any)}
+        {@const field = global.fields[column.key]}
+        {@const fieldType = field?.type}
+
+        {#if column.key === firstColumnKey}
+          {@const label = item[column.key] || item.title || item.name || item.id}
+          <button
+            class="block w-full cursor-pointer truncate text-left font-medium"
+            onclick={() => handleEditItem(item.id)}
+          >
+            {label}
+          </button>
+        {:else if column.key === 'status'}
+          <StatusDot status={item[column.key]} />
+        {:else if countableKeys.has(column.key)}
+          <!-- Relations render as a count, forward or reverse. The list loaders
+               already attach the values, so this costs no extra query. In a
+               nestable global the count includes descendants — see
+               `rolledUpCounts`. -->
+          {@const direct = Array.isArray(item[column.key]) ? item[column.key].length : 0}
+          {@const count = rolledUpCounts.get(column.key)?.get(item.id) ?? direct}
+          <span class="text-sm tabular-nums">{count}</span>
+        {:else if fieldType === 'select'}
+          <Badge
+            variant={item[column.key] === 'new'
+              ? 'default'
+              : item[column.key] === 'replied'
+                ? 'outline'
+                : 'secondary'}
+          >
+            {field.options?.find((opt: any) => opt.value === item[column.key])?.label ||
+              item[column.key]}
+          </Badge>
+        {:else if fieldType === 'email'}
+          <a
+            href="mailto:{item[column.key]}"
+            class="text-foreground hover:text-primary font-medium underline-offset-4 transition-colors hover:underline"
+          >
+            {item[column.key]}
+          </a>
+        {:else if fieldType === 'link'}
+          {#if item[column.key]?.includes('@')}
+            <a
+              href="mailto:{item[column.key]}"
+              class="text-foreground hover:text-primary font-medium underline-offset-4 transition-colors hover:underline"
+            >
+              {item[column.key]}
+            </a>
+          {:else if item[column.key]?.startsWith('tel:') || item[column.key]?.match(/^[\+]?[1-9][\d]{0,15}$/)}
+            <a
+              href="tel:{item[column.key]?.replace('tel:', '')}"
+              class="text-foreground hover:text-primary font-medium underline-offset-4 transition-colors hover:underline"
+            >
+              {item[column.key]}
+            </a>
+          {:else if item[column.key]?.startsWith('http') || item[column.key]?.startsWith('www.')}
+            <a
+              href={item[column.key]?.startsWith('http')
+                ? item[column.key]
+                : `https://${item[column.key]}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-foreground hover:text-primary font-medium underline-offset-4 transition-colors hover:underline"
+            >
+              {item[column.key]}
+            </a>
+          {:else}
+            {item[column.key] || '-'}
+          {/if}
+        {:else if column.key === 'updated_at' || column.key === 'created_at'}
+          <span class="text-muted-foreground text-hint whitespace-nowrap">
+            {formatTableDate(item[column.key], getUserLocale())}
+          </span>
+        {:else}
+          {item[column.key] || '-'}
+        {/if}
+      {/snippet}
+      {#snippet rowActions(item: any)}
+        <IconAction
+          icon={Pencil}
+          label={m.table_action_edit()}
+          onclick={() => handleEditItem(item.id)}
+        />
+        <IconAction
+          icon={Trash2}
+          label={m.common_delete()}
+          onclick={() => bulkDelete.initiateBulkDelete([item.id])}
+        />
+      {/snippet}
+      {#snippet footer()}
+        {#if pagination}
+          <Pagination
+            class=""
+            {...pagination}
+            useUrlNavigation
+            showTotalItems
+            showPageSizeSelector
+          />
+        {/if}
+      {/snippet}
+      {#snippet empty()}
+        <EmptyState
+          inline
+          text={m.globals_table_no_results({ plural: global.name.plural.toLowerCase() })}
+        />
+      {/snippet}
+    </DataTable>
+  {/if}
+</div>
+
+<!-- Delete Confirmation Dialog -->
+<DeleteDialog
+  bind:open={bulkDelete.deleteDialogOpen}
+  itemCount={bulkDelete.pendingDeleteItems.count}
+  labels={{
+    singular: global.name.singular.toLowerCase(),
+    plural: global.name.plural.toLowerCase()
+  }}
+  onConfirm={bulkDelete.executeBulkDelete}
+  isLoading={bulkDelete.deleteDialogLoading}
+/>

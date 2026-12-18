@@ -1,0 +1,21 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"types": ["$app/types", "node"],
+		"paths": {
+			"$sailor": ["./src/lib/sailor"],
+			"$sailor/*": ["./src/lib/sailor/*"],
+			"sailorcms/components/sailor/*": ["./node_modules/sailorcms/src/lib/components/sailor/*"],
+			"sailorcms/components/ui/*": ["./node_modules/sailorcms/src/lib/components/ui/*"],
+			"sailorcms/composables/*": ["./node_modules/sailorcms/src/lib/sailor/composables/*"],
+			"sailorcms/core/*": ["./node_modules/sailorcms/src/lib/sailor/core/*"],
+			"sailorcms/remote/*": ["./node_modules/sailorcms/src/lib/sailor/remote/*"],
+			"sailorcms/scripts/*": ["./node_modules/sailorcms/src/lib/sailor/scripts/*"],
+			"sailorcms/assets/*": ["./node_modules/sailorcms/src/lib/sailor/assets/*"],
+			"sailorcms/utils/*": ["./node_modules/sailorcms/src/lib/sailor/utils/*"],
+			"sailorcms/styles/*": ["./node_modules/sailorcms/src/lib/sailor/styles/*"]
+		}
+	},
+	"include": ["src", "vite.config.ts", "prettier.config.js", "eslint.config.js"]
+}

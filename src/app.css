@@ -1,0 +1,586 @@
+/* Site styles for the public website: shadcn's look in Sailor's Harbour colours */
+/* CMS styles are completely isolated in src/lib/sailor/styles/sailor.css */
+
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+:root {
+	color-scheme: light dark;
+
+	/* Light: shadcn's slate neutrals, blue-tinted */
+	--mist: #ffffff; /* page */
+	--surface: #ffffff; /* cards */
+	--subtle: #f1f5f9; /* muted fills: chips, the language toggle, hover */
+	--ink: #020817;
+	--muted: #64748b;
+	--line: #e2e8f0;
+	--primary: #0f172a; /* solid buttons */
+	--primary-ink: #f8fafc;
+	--accent: #0b6e7f; /* Fjord: links, the jib, focus */
+	--focus: #0b6e7f;
+	--wave: #9cc3d3;
+	/* Code: Harbour ink, dark in both schemes */
+	--deep: #13283d;
+	--deep-ink: #e2edf5;
+	--deep-line: hsl(209 40% 24%);
+	--deep-muted: #93a8b8;
+
+	--shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+	--shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+	--shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.08);
+
+	--font: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+	--radius: 0.5rem;
+
+	/* One ratio (1.25) for the whole scale */
+	--step--1: 0.8125rem;
+	--step-0: 1rem;
+	--step-1: 1.25rem;
+	--step-2: 1.5rem;
+	--step-3: 1.875rem;
+	--step-4: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem);
+	--step-hero: clamp(2.5rem, 1.4rem + 5vw, 4.5rem);
+
+	--wide: 75rem;
+	--read: 40rem;
+	--gutter: clamp(1rem, 3vw, 2rem);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		/* Harbour navy: the darkest blue from the CMS sidebar */
+		--mist: #0b1620;
+		--surface: hsl(209 44% 11%);
+		--subtle: hsl(208 34% 17%);
+		--ink: #e2edf5;
+		--muted: #93a6b6;
+		--line: hsl(208 34% 17%);
+		--primary: #e2edf5;
+		--primary-ink: #0b1620;
+		--accent: #4ec4d3;
+		--focus: #4ec4d3;
+		--wave: hsl(204 41% 27%);
+		--deep: hsl(210 52% 5%);
+		--deep-line: hsl(208 36% 14%);
+		--shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+body {
+	min-height: 100vh;
+	font-family: var(--font);
+	font-size: var(--step-0);
+	line-height: 1.6;
+	color: var(--ink);
+	background: var(--mist);
+	-webkit-font-smoothing: antialiased;
+	font-feature-settings:
+		'rlig' 1,
+		'calt' 1;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	line-height: 1.15;
+	letter-spacing: -0.025em;
+	font-weight: 700;
+	text-wrap: balance;
+}
+
+h3,
+h4 {
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--accent);
+	text-underline-offset: 0.2em;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+code,
+pre,
+kbd {
+	font-family: var(--mono);
+}
+
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+	border-radius: calc(var(--radius) - 2px);
+}
+
+/* Layout */
+.wrap {
+	width: 100%;
+	max-width: var(--wide);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.reading {
+	max-width: var(--read);
+}
+
+/* A page's own heading block */
+.page-head {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding-block: clamp(2.5rem, 6vw, 4.5rem) 2rem;
+}
+
+.page-head h1 {
+	font-size: var(--step-4);
+	letter-spacing: -0.035em;
+}
+
+.standfirst {
+	font-size: 1.0625rem;
+	line-height: 1.65;
+	color: var(--muted);
+	max-width: var(--read);
+}
+
+.meta {
+	font-size: var(--step--1);
+	color: var(--muted);
+}
+
+/* Buttons */
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	height: 2.5rem;
+	padding: 0 1.25rem;
+	border-radius: calc(var(--radius) - 2px);
+	border: 1px solid transparent;
+	font: 500 0.875rem/1 var(--font);
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow: var(--shadow-xs);
+	transition:
+		background-color 0.15s,
+		border-color 0.15s,
+		color 0.15s;
+}
+
+.button svg {
+	width: 1rem;
+	height: 1rem;
+	flex: none;
+}
+
+.button.primary {
+	background: var(--primary);
+	color: var(--primary-ink);
+}
+
+.button.primary:hover {
+	background: color-mix(in oklab, var(--primary) 90%, var(--mist));
+}
+
+.button.quiet {
+	border-color: var(--line);
+	color: var(--ink);
+	background: var(--mist);
+}
+
+.button.quiet:hover {
+	background: var(--subtle);
+}
+
+/* A card: a bordered panel on the page */
+.card {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: calc(var(--radius) + 4px);
+	box-shadow: var(--shadow-xs);
+}
+
+/* A text link with an arrow */
+.more {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent);
+	text-underline-offset: 4px;
+	transition: text-decoration-color 0.15s;
+}
+
+.more::after {
+	content: '→';
+	transition: transform 0.15s;
+}
+
+.more:hover {
+	text-decoration-color: var(--ink);
+}
+
+.more:hover::after {
+	transform: translateX(2px);
+}
+
+/* A list of entries: posts, pages, results */
+.entries {
+	list-style: none;
+	padding: 0;
+	border-top: 1px solid var(--line);
+}
+
+.entry {
+	display: grid;
+	gap: 0.35rem 2rem;
+	padding-block: 1.5rem;
+	border-bottom: 1px solid var(--line);
+}
+
+/* With a date, it sits in its own column on wide screens */
+.entry.dated {
+	grid-template-columns: 1fr;
+}
+
+@media (min-width: 48rem) {
+	.entry.dated {
+		grid-template-columns: 10rem 1fr;
+	}
+	.entry.dated > .meta {
+		padding-top: 0.2rem;
+	}
+}
+
+.entry h2,
+.entry h3 {
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+
+.entry h2 a,
+.entry h3 a {
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.entry h2 a:hover,
+.entry h3 a:hover {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in oklab, var(--ink) 35%, transparent);
+}
+
+.entry p {
+	color: var(--muted);
+	font-size: 0.9375rem;
+	max-width: var(--read);
+}
+
+.entry-body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.empty {
+	padding: 2rem;
+	border: 1px dashed var(--line);
+	border-radius: calc(var(--radius) + 4px);
+	color: var(--muted);
+}
+
+/* Newer and older */
+.pager {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-block: 2rem;
+}
+
+.pager a {
+	font-weight: 500;
+}
+
+/* Rich text from the editor */
+.prose {
+	max-width: var(--read);
+	font-size: 1.0625rem;
+	line-height: 1.75;
+}
+
+.prose > * + * {
+	margin-top: 1.1em;
+}
+
+.prose h2 {
+	font-size: var(--step-2);
+	margin-top: 2em;
+}
+
+.prose h3 {
+	font-size: var(--step-1);
+	margin-top: 1.6em;
+}
+
+.prose ul,
+.prose ol {
+	padding-left: 1.3em;
+}
+
+.prose li + li {
+	margin-top: 0.35em;
+}
+
+.prose blockquote {
+	padding-left: 1.2em;
+	border-left: 2px solid var(--line);
+	color: var(--muted);
+	font-style: italic;
+}
+
+.prose pre {
+	padding: 1rem 1.125rem;
+	overflow-x: auto;
+	border-radius: calc(var(--radius) + 4px);
+	background: var(--deep);
+	color: var(--deep-ink);
+	border: 1px solid var(--deep-line);
+	font-size: 0.8125rem;
+	line-height: 1.7;
+}
+
+.prose img {
+	border-radius: var(--radius);
+}
+
+.prose hr {
+	border: 0;
+	border-top: 1px solid var(--line);
+}
+
+/* Inline code, in rich text and in the blocks' text */
+.prose :not(pre) > code,
+.inline-code code,
+.standfirst code {
+	font-size: 0.85em;
+	font-weight: 500;
+	padding: 0.15em 0.35em;
+	border-radius: 0.25rem;
+	background: var(--subtle);
+	color: var(--ink);
+}
+
+.inline-code p + p {
+	margin-top: 0.8em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+/* Sections built from blocks: full-width rules between them */
+.eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--muted);
+}
+
+/* A little of the horizon's water before the label, in the jib's colour */
+.eyebrow::before {
+	content: '';
+	flex: none;
+	width: 1.25rem;
+	height: 0.5rem;
+	background: var(--accent);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'%3E%3Cpath d='M1 4 C3.5 1 6 1 8.5 4 S13.5 7 16 4 S18.5 1.5 19 2' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+.section {
+	padding-block: 4.5rem;
+	border-top: 1px solid var(--line);
+}
+
+@media (min-width: 48rem) {
+	.section {
+		padding-block: 6rem;
+	}
+}
+
+.section-head {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	max-width: var(--read);
+	margin-bottom: 3rem;
+}
+
+.section-head.center {
+	margin-inline: auto;
+	align-items: center;
+	text-align: center;
+}
+
+.section-title {
+	font-size: var(--step-4);
+	line-height: 1.1;
+	letter-spacing: -0.035em;
+}
+
+/* Code on deep water, with an optional bar on top */
+.code {
+	min-width: 0;
+	overflow: hidden;
+	border-radius: calc(var(--radius) + 4px);
+	background: var(--deep);
+	color: var(--deep-ink);
+	border: 1px solid var(--deep-line);
+}
+
+.code-bar {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-width: 0;
+	padding: 0.625rem 1rem;
+	border-bottom: 1px solid var(--deep-line);
+	font: 400 0.75rem/1.25rem var(--mono);
+	color: var(--deep-muted);
+}
+
+.code-bar svg {
+	width: 0.875rem;
+	height: 0.875rem;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.code-bar > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.code pre,
+.code-block {
+	overflow-x: auto;
+	padding: 1rem 1.125rem;
+	font-family: var(--mono);
+	font-size: 0.8125rem;
+	line-height: 1.7;
+	tab-size: 2;
+}
+
+/* Code colours (Shiki's css-variables theme), from the Harbour palette.
+   Code sits on deep water in both schemes, so one set does for both. */
+:root {
+	--shiki-foreground: var(--deep-ink);
+	--shiki-background: transparent;
+	--shiki-token-keyword: #4ec4d3; /* fjord */
+	--shiki-token-string: #e9c98b; /* sand */
+	--shiki-token-string-expression: #e9c98b;
+	--shiki-token-constant: #f4a383; /* buoy */
+	--shiki-token-function: #a9c8f5; /* sky */
+	--shiki-token-parameter: #e2edf5;
+	--shiki-token-punctuation: #93a8b8;
+	--shiki-token-comment: #6f879a;
+	--shiki-token-link: #4ec4d3;
+}
+
+.code pre .line,
+.code-block .line {
+	min-height: 1lh;
+}
+
+/* A bare code block, without the panel around it */
+.code-block {
+	border-radius: calc(var(--radius) + 4px);
+	background: var(--deep);
+	color: var(--deep-ink);
+	border: 1px solid var(--deep-line);
+}
+
+/* A plain block on a content page. (SailLogo's wrapper also carries a
+   `block` class, from the admin's utilities, so keep this free of box sizes.) */
+.block {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+}
+
+.block-title {
+	font-size: var(--step-3);
+	letter-spacing: -0.03em;
+}
+
+/* Switching sides with the "For developers" toggle: the page crossfades from
+   one side to the other (a view transition), while the header and the toggles
+   stay sharp and the knob slides on top. */
+.site-header {
+	view-transition-name: site-header;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.32s;
+	animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-group(site-header),
+::view-transition-group(audience-toggle),
+::view-transition-group(audience-toggle-header),
+::view-transition-new(site-header),
+::view-transition-new(audience-toggle),
+::view-transition-new(audience-toggle-header) {
+	animation: none;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(audience-toggle),
+::view-transition-old(audience-toggle-header) {
+	display: none;
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `block_showcase_stops` ADD `icon` text;
