@@ -187,7 +187,7 @@
 	</footer>
 </div>
 
-<AuthWidget />
+<AuthWidget loggedInOnly />
 
 <style>
 	.site.wide {
