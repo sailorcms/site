@@ -85,7 +85,7 @@
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
-    "sailorcms": "file:../cms",
+    "sailorcms": "github:sailorcms/cms#develop",
     "sharp": "^0.35.6",
     "shiki": "^4.6.1",
     "svelte-sonner": "^1.2.3",

@@ -19,7 +19,7 @@ The content lives in the database, not in this repo. Back it up and restore it w
 ## Scripts
 
 - `bun run docs:sync`: copies the docs from `../docs` (a checkout of sailorcms/docs) into `src/content/docs`. Run it when the docs change.
-- `bun run brand:sync`: copies the logos and colours from the brand kit (`../profile`).
+- `bun run brand:sync`: copies the logos and colours from the brand kit (`../brand`, a checkout of [sailorcms/brand](https://github.com/sailorcms/brand)).
 - `npx sailor db:update`: run after changing anything in `src/lib/sailor/templates`.
 - `npx sailor core:update`: updates Sailor itself. Restart the dev server after.
 - `bun run check`, `bun run lint`, `bun run build`

@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-// The brand page, copied from ../profile by `bun run brand:sync`. Its files
+// The brand page, copied from ../brand by `bun run brand:sync`. Its files
 // (logos, fonts, colours) are served from static/brand as they are.
 import html from '../../../static/brand/index.html?raw';
 

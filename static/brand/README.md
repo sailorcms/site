@@ -1,8 +1,8 @@
 # Sailor brand profile
 
-The logo, colours, type, spacing, wave, motion and voice for Sailor (Sailor CMS), in one place. Open `index.html` to see them all, in light and dark, with the animations running. The agents and people working on the core (`../cms`), the marketing site (`../site`, sailorcms.io) and anything else with Sailor's name on it should use these files rather than redrawing them.
+The logo, colours, type, spacing, wave, motion and voice for Sailor (Sailor CMS), in one place. Open `index.html` to see them all, in light and dark, with the animations running. The core ([sailorcms/cms](https://github.com/sailorcms/cms)), the site ([sailorcms.io](https://sailorcms.io)) and anything else with Sailor's name on it use these files rather than redrawing them.
 
-The shapes and colours are the ones already in the product: the emblem from `cms/src/lib/sailor/assets/`, the palette from `cms/src/lib/sailor/styles/sailor.css`. The wave mark and the horizon come from the marketing site. If one of them changes in the product, rebuild this folder (see [Rebuilding](#rebuilding)).
+The shapes and colours are the ones already in the product: the emblem from `src/lib/sailor/assets/` in sailorcms/cms, the palette from `src/lib/sailor/styles/sailor.css` there. The wave mark and the horizon come from the marketing site. If one of them changes in the product, rebuild this folder (see [Rebuilding](#rebuilding)).
 
 ## Name
 
@@ -19,6 +19,7 @@ The emblem is a sail with a smaller jib, sitting on a wave that is its waterline
 | `logo/emblem-light.svg` | On light backgrounds: ink sail, fjord jib. |
 | `logo/emblem-dark.svg` | On dark backgrounds: light sail, teal jib. |
 | `logo/emblem-tile.svg` | The app icon: the emblem on an ink tile with rounded corners. Favicons, app icons, avatars. |
+| `logo/emblem-square.svg` | The tile with square corners, for avatars the platform rounds itself (GitHub, Slack). PNGs at 512 and 1024. |
 | `logo/lockup-light.svg`, `logo/lockup-dark.svg` | Emblem plus the name, for headers, the sign-in page, docs, slides. |
 | `logo/wordmark.svg` (+ `-light`, `-dark`) | The name on its own, as outlines. |
 | `logo/png/` | PNGs: the tile at 16, 32, 48, 180 (Apple touch icon), 192 and 512 px; the emblem at 512; lockups and wordmarks. |
@@ -64,7 +65,7 @@ Teal (`#4ec4d3`) is for dark backgrounds only; on paper it is too pale to read. 
 
 - **The admin:** Schibsted Grotesk (variable), from `@fontsource-variable/schibsted-grotesk`. The wordmark uses it too.
 - **sailorcms.io:** Geist for text and Geist Mono for code (`@fontsource-variable/geist`, `@fontsource-variable/geist-mono`). Headings are tight (around −0.035em) and heavy.
-- `type/schibsted-grotesk.woff2` is a copy of the font (SIL Open Font License) for `index.html`; projects should install it from the package.
+- `type/schibsted-grotesk.woff2` is a copy of the font for `index.html`, under the SIL Open Font License (`type/OFL.txt`); projects should install it from the package.
 
 ## Spacing
 
@@ -133,7 +134,7 @@ Notes from writing sailorcms.io, in English and Norwegian:
 
 ## Rebuilding
 
-`source/build.py` writes everything in this folder except this README. It needs Python with `fonttools` and `brotli`, plus `rsvg-convert` for the PNGs:
+`source/build.py` writes everything in this folder except this README and `type/OFL.txt`. It needs Python with `fonttools` and `brotli`, plus `rsvg-convert` for the PNGs:
 
 ```sh
 python3 -m venv /tmp/brandvenv && /tmp/brandvenv/bin/pip install fonttools brotli

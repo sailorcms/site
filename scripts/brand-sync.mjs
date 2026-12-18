@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copies Sailor's brand profile (../profile, built by its source/build.py)
+ * Copies Sailor's brand profile (../brand, the sailorcms/brand repo, built by its source/build.py)
  * into static/brand, where sailorcms.io serves it at /brand. Run it again
  * whenever the profile changes:
  *
@@ -14,7 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const from = path.resolve(root, process.argv[2] ?? '../profile');
+const from = path.resolve(root, process.argv[2] ?? '../brand');
 const to = path.join(root, 'static/brand');
 
 try {
@@ -24,13 +24,17 @@ try {
 	process.exit(1);
 }
 
-// The generator stays with the profile; everything it made comes along
+// The generator stays with the profile, and so do the repo's own files
+// (.git, .gitignore); everything it made comes along
 const skip = new Set(['source']);
+const kept = (rel) =>
+	!rel ||
+	!(skip.has(rel.split(path.sep)[0]) || rel.split(path.sep).some((part) => part.startsWith('.')));
 
 await rm(to, { recursive: true, force: true });
 await cp(from, to, {
 	recursive: true,
-	filter: (src) => !skip.has(path.relative(from, src).split(path.sep)[0])
+	filter: (src) => kept(path.relative(from, src))
 });
 
 const indexPath = path.join(to, 'index.html');

@@ -34,3 +34,4 @@ backup/
 
 # Working notes for the core, kept out of the repo
 docs/handover-sailorcms.md
+src/lib/sailor/project.inlang/cache/
