@@ -973,6 +973,8 @@ export const block_contact_form = sqliteTable('block_contact_form', {
   audiences: text('audiences'),
   eyebrow: text('eyebrow'),
   text: text('text'),
+  maker_text: text('maker_text'),
+  maker_link: text('maker_link'),
   subject: text('subject'),
   submit_label: text('submit_label'),
   success_title: text('success_title'),

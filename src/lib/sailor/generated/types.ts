@@ -352,6 +352,8 @@ export interface ContactFormBlock {
   eyebrow?: string;
   text?: string;
   points?: { id: string; text: string }[];
+  maker_text?: string;
+  maker_link?: string;
   subject?: string;
   submit_label?: string;
   success_title?: string;

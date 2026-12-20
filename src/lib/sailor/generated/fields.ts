@@ -1902,6 +1902,16 @@ export const fieldConfigurations = {
             }
           }
         },
+        "maker_text": {
+          "type": "text",
+          "label": "About us",
+          "description": "A line or two under the points about who answers"
+        },
+        "maker_link": {
+          "type": "string",
+          "label": "About us link",
+          "description": "Shown after the text as its address, such as https://divint.no"
+        },
         "subject": {
           "type": "string",
           "label": "Filed as",

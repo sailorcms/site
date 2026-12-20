@@ -59,6 +59,15 @@
 		await tick();
 		document.getElementById('demo-name')?.focus();
 	}
+
+	/** https://divint.no/ → divint.no, for the about line's link */
+	const hostOf = (href: string) => {
+		try {
+			return new URL(href).host.replace(/^www\./, '');
+		} catch {
+			return href;
+		}
+	};
 </script>
 
 <section class="section contact-section" id="demo" {...edit(block)}>
@@ -77,6 +86,14 @@
 							</li>
 						{/each}
 					</ul>
+				{/if}
+				{#if block.maker_text}
+					<p class="maker" {...edit(block, 'maker_text')}>
+						{block.maker_text}
+						{#if block.maker_link}
+							<a href={block.maker_link} rel="noopener">{hostOf(block.maker_link)}</a>
+						{/if}
+					</p>
 				{/if}
 			</div>
 
@@ -237,6 +254,22 @@
 	.points svg {
 		margin-top: 0.2rem;
 		color: var(--accent);
+	}
+
+	/* Who answers, set apart from the points by a hairline */
+	.maker {
+		margin: 0.75rem 0 0;
+		padding-top: 1.125rem;
+		border-top: 1px solid var(--line);
+		font-size: var(--step--1);
+		line-height: 1.6;
+		color: var(--muted);
+	}
+
+	.maker a {
+		color: var(--ink);
+		font-weight: 500;
+		white-space: nowrap;
 	}
 
 	.request:not([hidden]) {
