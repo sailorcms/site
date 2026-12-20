@@ -1,6 +1,9 @@
 <script lang="ts">
 	import '../../../app.css';
 	import AuthWidget from 'sailorcms/components/sailor/AuthWidget.svelte';
+	import DivintLogo from '../DivintLogo.svelte';
+	import Analytics from '../Analytics.svelte';
+	import { socialIcon } from '../social-icons';
 	import SailLogo from 'sailorcms/components/sailor/harbour/SailLogo.svelte';
 	import LanguageSwitcher, {
 		type LanguageSwitcherTranslation
@@ -158,7 +161,23 @@
 							<li><a href="mailto:{data.details?.email}">{data.details?.email}</a></li>
 						{/if}
 						{#each data.details?.socialMedia ?? [] as link (link.url)}
-							<li><a href={link.url} rel="noopener noreferrer" target="_blank">{link.title}</a></li>
+							{@const icon = socialIcon(link.url)}
+							<li>
+								<a
+									href={link.url}
+									rel="noopener noreferrer"
+									target="_blank"
+									class={{ social: icon }}
+									aria-label={icon ? link.title : undefined}
+									title={icon ? link.title : undefined}
+								>
+									{#if icon}
+										<svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+									{:else}
+										{link.title}
+									{/if}
+								</a>
+							</li>
 						{/each}
 					</ul>
 				{/if}
@@ -177,16 +196,25 @@
 					{/each}
 				</p>
 			{/if}
-			<p class="footer-small">
+		</div>
+		<div class="wrap footer-bottom">
+			<p>
 				{data.details?.footerText || `© ${new Date().getFullYear()} ${siteName}`}
 				{#if data.menus.footer?.small_print}
 					· <span {...edit(data.menus.footer, 'small_print')}>{data.menus.footer.small_print}</span>
 				{/if}
 			</p>
+			<p class="made-by-line">
+				{t.layout.madeBy}
+				<a class="made-by" href="https://divint.no" rel="noopener" aria-label="Divint">
+					<DivintLogo />
+				</a>
+			</p>
 		</div>
 	</footer>
 </div>
 
+<Analytics />
 <AuthWidget loggedInOnly />
 
 <style>
@@ -435,22 +463,65 @@
 		gap: 0.25rem 1rem;
 	}
 
+	/* The marks sit a touch apart from the email, if there is one */
+	.footer-links:has(.social) {
+		align-items: center;
+		margin-top: 0.25rem;
+	}
+
+	.social {
+		display: inline-flex;
+		padding: 0.125rem;
+	}
+
+	.social svg {
+		width: 1.125rem;
+		height: 1.125rem;
+		fill: currentColor;
+	}
+
 	.footer-nav {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
 	}
 
-	.site-footer a:not(.brand) {
+	.site-footer a:not(.brand, .made-by) {
 		color: var(--muted);
 		text-decoration: none;
 	}
 
-	.site-footer a:not(.brand):hover {
+	.site-footer a:not(.brand, .made-by):hover {
 		color: var(--ink);
 	}
 
-	.footer-small {
+	/* Copyright on the left, who made it on the right */
+	.footer-bottom {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 1.5rem;
+		margin-top: 1.5rem;
 		font-size: var(--step--1);
+	}
+
+	.made-by-line {
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+	}
+
+	/* The logo is the link; it lifts a little on hover instead of underlining */
+	.made-by {
+		display: inline-flex;
+		font-size: 1.15em;
+		color: var(--ink);
+		text-decoration: none;
+		transition: opacity 0.15s;
+	}
+
+	.made-by:hover {
+		opacity: 0.75;
 	}
 </style>

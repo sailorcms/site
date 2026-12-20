@@ -10,7 +10,9 @@ export type Locale = 'en' | 'nb-NO';
 const en = {
 	layout: {
 		navLabel: 'Main',
-		languageLabel: 'Language'
+		languageLabel: 'Language',
+		// Before Divint's logo at the foot of the page
+		madeBy: 'Made by'
 	},
 
 	copyButton: {
@@ -127,7 +129,8 @@ export type Copy = typeof en;
 const nb: Copy = {
 	layout: {
 		navLabel: 'Hovedmeny',
-		languageLabel: 'Språk'
+		languageLabel: 'Språk',
+		madeBy: 'Laget av'
 	},
 
 	copyButton: {
